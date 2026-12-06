@@ -138,15 +138,16 @@ function errorTarget(level: LevelSummary): { level: LevelSummary; reason: string
     if (target && target.id !== level.id) {
       return { level: target, reason: `本次声母「${initial}」没发准，回去把这个音单独练一遍` }
     }
+    // 声母关没有「别的同音关」可去，换成同音易混关做对比
     const partner = confusableOf(level)
     if (partner) {
       return {
         level: partner.level,
-        reason: `本次声母「${initial}」和「${partner.sound}」混了，先去对比这两关`,
+        reason: `本次「${initial}」没发稳，先和容易混的「${partner.sound}」并排比一比`,
       }
     }
     if (target) {
-      return { level: target, reason: `本次声母「${initial}」没发准，回本关把这个音单独练一遍` }
+      return { level: target, reason: `本次声母「${initial}」没发准，回本关把这个音单独再练一遍` }
     }
   }
   if (part === 'final' && final) {
@@ -169,9 +170,10 @@ function errorTarget(level: LevelSummary): { level: LevelSummary; reason: string
 
   const confusable = confusableOf(level)
   if (confusable) {
+    const currentSound = initial ?? final ?? level.targetSound
     return {
       level: confusable.level,
-      reason: `本次这个音没发稳，先和易混音「${confusable.sound}」并排比较`,
+      reason: `本次「${currentSound}」没发稳，先和容易混的「${confusable.sound}」并排比一比`,
     }
   }
   return null
@@ -208,7 +210,7 @@ const suggestion = computed<Suggestion | null>(() => {
     if (confusable) {
       return {
         level: confusable.level,
-        reason: `本次这个音没发稳，先和易混音「${confusable.sound}」并排比较`,
+        reason: `本次「${level.targetSound}」没发稳，先和容易混的「${confusable.sound}」并排比一比`,
       }
     }
     return null
