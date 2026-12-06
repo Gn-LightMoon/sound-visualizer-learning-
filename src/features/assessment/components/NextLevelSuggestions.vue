@@ -135,8 +135,18 @@ function errorTarget(level: LevelSummary): { level: LevelSummary; reason: string
 
   if (part === 'initial' && initial) {
     const target = bySound(initial)
-    if (target) {
+    if (target && target.id !== level.id) {
       return { level: target, reason: `本次声母「${initial}」没发准，回去把这个音单独练一遍` }
+    }
+    const partner = confusableOf(level)
+    if (partner) {
+      return {
+        level: partner.level,
+        reason: `本次声母「${initial}」和「${partner.sound}」混了，先去对比这两关`,
+      }
+    }
+    if (target) {
+      return { level: target, reason: `本次声母「${initial}」没发准，回本关把这个音单独练一遍` }
     }
   }
   if (part === 'final' && final) {
@@ -223,6 +233,8 @@ const suggestion = computed<Suggestion | null>(() => {
   if (confusable) {
     return { level: confusable.level, reason: `已经练到最后一关，可以回头把易混音「${confusable.sound}」再对一遍` }
   }
+  const first = firstLevel()
+  if (first) return { level: first, reason: '已经练到最后一关，回第一关把基础音再走一遍' }
   return null
 })
 
